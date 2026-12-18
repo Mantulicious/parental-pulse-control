@@ -1,0 +1,47 @@
+:root {
+  --ion-color-primary: #c2185b;
+  --ion-color-primary-rgb: 194, 24, 91;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-shade: #ab1550;
+  --ion-color-primary-tint: #c82f6b;
+}
+
+/* One column on phones, more as the screen gets wider. */
+.page {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+  align-items: start;
+  align-content: start;
+  gap: 1rem;
+  padding: 1rem;
+}
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+.page ion-card {
+  margin: 0;
+}
+
+/* Text and rem-based spacing grow on larger screens: 16px on phones, up to 20px on tablets. */
+html {
+  font-size: clamp(1rem, 0.75rem + 1vmin, 1.25rem);
+}
+
+/* Bottom sheet: leaves the page visible above, buttons within thumb reach. Global because modals are teleported. */
+ion-modal.sheet {
+  --height: 88%;
+  --width: 100%;
+  --max-width: 40rem;
+  --border-radius: 1.25rem 1.25rem 0 0;
+  --backdrop-opacity: 0.5;
+  align-items: flex-end;
+}
+ion-modal.picker {
+  --backdrop-opacity: 0.4;
+  --width: fit-content;
+  --height: fit-content;
+  --border-radius: 1rem;
+}

@@ -1,0 +1,5 @@
+# Windows Application Control blocks Rollup's unsigned native binary; use the official WASM build.
+overrides:
+  rollup: npm:@rollup/wasm-node@^4
+allowBuilds:
+  esbuild: true

@@ -1,0 +1,8 @@
+node_modules/
+dist/
+*.log
+# signing: never commit
+*.jks
+*.keystore
+keystore.properties
+.idea/

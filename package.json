@@ -1,0 +1,30 @@
+{
+  "name": "parental-pulse-control",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "sync": "pnpm build && cap sync android",
+    "test": "node --test tests/*.test.ts"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/local-notifications": "^9.0.0",
+    "@capacitor/preferences": "^9.0.2",
+    "@ionic/vue": "^9.1.1",
+    "@ionic/vue-router": "^9.1.1",
+    "ionicons": "^8.1.1",
+    "vue": "^3.5.47",
+    "vue-router": "^5.7.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.0",
+    "@vitejs/plugin-vue": "^6.1.1",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.8",
+    "vue-tsc": "^3.4.2"
+  }
+}
