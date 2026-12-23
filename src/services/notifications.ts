@@ -12,6 +12,14 @@ export async function ensurePermission() {
   if (display !== 'granted') throw new Error('Allow notifications in Android settings to use reminders.')
 }
 
+export const notificationsAllowed = async () => (await LocalNotifications.checkPermissions()).display === 'granted'
+
+/** The user tapped Allow: Android's notification prompt, then its "Alarms & reminders" screen if that is still off. */
+export async function requestAccess() {
+  await ensurePermission()
+  if (!(await exactAllowed())) await LocalNotifications.changeExactNotificationSetting()
+}
+
 export const pendingIds = async () => (await LocalNotifications.getPending()).notifications.map((n) => n.id)
 
 export async function cancel(ids: number[]) {
@@ -28,7 +36,7 @@ export async function schedule(r: Reminder, exact: boolean) {
     if (!at) return []
     const [hour, minute] = time.split(':').map(Number)
     const when: Schedule = r.repeat === 'daily'
-      ? { on: { hour, minute }, allowWhileIdle: true }
+      ? { on: { hour, minute, second: 0 }, allowWhileIdle: true } // without second it fires up to 59 s late
       : { at, allowWhileIdle: true }
     return [{
       id: notificationId(r.id, index), title: 'Medication reminder', body: r.title,

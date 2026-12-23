@@ -73,7 +73,8 @@ function picked(event: any) {
 .field { flex: 1; min-width: 0; }
 .field p { margin: 0 0 0.25rem; }
 .row { display: flex; align-items: center; gap: 0.375rem; }
-.row ion-input { width: 3.5rem; flex: 0 0 auto; text-align: center; }
-.period { flex: 1; min-width: 0; }
-.period ion-segment-button { min-width: 0; }
+.row ion-input { width: 3.25rem; flex: 0 0 auto; text-align: center; }
+.row ion-button { margin: 0; --padding-start: 0.25rem; --padding-end: 0.25rem; }
+.period { flex: 0 1 7rem; min-width: 0; margin: 0 auto; }
+.period ion-segment-button { min-width: 0; min-height: 3rem; font-size: 1rem; --padding-start: 0; --padding-end: 0; }
 </style>

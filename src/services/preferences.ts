@@ -2,7 +2,7 @@ import { Preferences } from '@capacitor/preferences'
 import { isValidThreshold } from './monitoring'
 import { parseReminder, type Reminder } from './schedule'
 
-export interface AlarmSettings { maxBpm: number; warningMargin: 20 | 30 }
+export interface AlarmSettings { maxBpm: number; warningMargin: 20 | 30; age?: number }
 export interface DeviceSettings { lastDeviceId: string | null; demoMode: boolean }
 
 // Missing or corrupt values fall back to defaults.

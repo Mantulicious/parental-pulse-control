@@ -78,7 +78,7 @@ Three bottom tabs:
 | Reminders | List reminders; add, edit, delete, enable/disable; choose time and recurrence |
 | Settings | Scan/select sensor, configure demo maximum BPM and margin, select demo mode, show monitoring limitations |
 
-Show unavailable/stale readings as unavailable rather than zero or the last reading as if current. Display permission and connection errors clearly. Keep UI basic and presentable; no custom design system.
+Show unavailable/stale readings as unavailable rather than zero or the last reading as if current. Display permission and connection errors clearly. Keep UI basic and presentable; no custom design system. Dark theme (Ionic dark palette with a few colour overrides). Home shows our own SVG heart that beats at the live rate and takes the warning colour, and a trend line of the last 60 readings, kept in memory only, with dashed lines at the warning and maximum limits. It is a heart rate trend, not an ECG; no HRV, stress or other derived scores.
 
 ## 5. Heart rate monitoring
 
@@ -103,9 +103,9 @@ On UI resume, query a fresh service snapshot rather than assuming prior reactive
 
 `warningBpm = maxBpm - warningMargin`
 
-Use explicitly configured demonstration values, not age-based clinical formulas. Example: max 180 BPM and margin 30 BPM yields a warning at 150 BPM. Validate positive integer values and ensure margin is 20 or 30 and below max BPM.
+Use explicitly configured demonstration values. Settings may suggest a maximum from a child's age (1 to 17) as `208 - 0.7 * age`; it is an editable estimate, not a safety limit. Settings requires the age (1 to 17) to save thresholds and stores it on the device only. The formula has not been validated for children under 7; the prototype suggests it for them without a separate note. Example: max 180 BPM and margin 30 BPM yields a warning at 150 BPM. Validate positive integer values and ensure margin is 20 or 30 and below max BPM.
 
-States: below warning, warning reached, maximum reached, unavailable. Notify on entry into a warning state or escalation to maximum; suppress repeated notifications for every packet. Re-arm after returning below the warning threshold (a small configurable/internal hysteresis may be used to avoid chatter). Reset stale state on disconnection. Native Android notification channels control sound and visibility; do not bypass Do Not Disturb or promise full-screen alarms.
+States: below warning, warning reached, maximum reached, unavailable. Notify on entry into a warning state, and every time the rate climbs to the maximum again (even after a small dip); suppress repeated notifications for every packet. Re-arm the early warning after returning below the warning threshold (a small configurable/internal hysteresis may be used to avoid chatter). Reset stale state on disconnection. Native Android notification channels control sound and visibility; do not bypass Do Not Disturb or promise full-screen alarms.
 
 ## 6. Medication reminders
 
@@ -120,7 +120,7 @@ Capacitor Preferences is native key-value storage, not a relational database. Se
 | Key | Example structure |
 | --- | --- |
 | `reminders` | Array of `{ id, title, times, date?, repeat, enabled }` |
-| `alarm_settings` | `{ maxBpm: 180, warningMargin: 30 }` |
+| `alarm_settings` | `{ maxBpm: 180, warningMargin: 30, age? }` |
 | `device_settings` | `{ lastDeviceId: null, demoMode: true }` |
 
 `times` holds 1 to 6 local `HH:mm` values, one notification each; `date` is required for one-time reminders; `repeat` is `once` or `daily`. Example BPM values are demonstration-only. Keep current BPM and connection state in memory. Validate parsed preferences and handle missing/corrupt values. The native service receives validated configuration through the bridge; it owns runtime monitoring state. No authentication or secrets are stored.

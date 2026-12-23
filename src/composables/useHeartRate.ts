@@ -3,6 +3,7 @@ import { HeartRate, isValidThreshold, type MonitoringConfig, type MonitoringStat
 
 const status = ref<MonitoringStatus | null>(null)
 const error = ref('')
+const history = ref<number[]>([]) // recent live readings for the trend line, memory only
 let initialised = false
 
 const fail = (e: unknown) => { error.value = e instanceof Error ? e.message : String(e) }
@@ -16,6 +17,7 @@ function init() {
   for (const event of ['heartRate', 'connectionState', 'warning', 'monitoringError'] as const) {
     HeartRate.addListener(event, (s) => {
       status.value = s
+      if (event === 'heartRate' && s.bpm !== null) history.value = [...history.value.slice(-59), s.bpm]
       if (s.message) error.value = s.message
     }).catch(fail)
   }
@@ -25,6 +27,7 @@ function init() {
 
 async function start(config: MonitoringConfig) {
   error.value = ''
+  history.value = []
   if (!isValidThreshold(config.maxBpm, config.warningMargin)) return fail('Max BPM must be 60-250 and margin 20 or 30.')
   await HeartRate.startMonitoring(config).catch(fail)
   await refresh()
@@ -37,5 +40,5 @@ async function stop() {
 
 export function useHeartRate() {
   init()
-  return { status, error, start, stop }
+  return { status, error, history, start, stop }
 }

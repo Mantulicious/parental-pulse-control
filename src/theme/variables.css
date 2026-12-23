@@ -1,9 +1,42 @@
+/* Dark theme. These override Ionic's dark palette, imported just before this file. */
 :root {
-  --ion-color-primary: #c2185b;
-  --ion-color-primary-rgb: 194, 24, 91;
-  --ion-color-primary-contrast: #ffffff;
-  --ion-color-primary-shade: #ab1550;
-  --ion-color-primary-tint: #c82f6b;
+  --ion-color-primary: #eef759;
+  --ion-color-primary-rgb: 238, 247, 89;
+  --ion-color-primary-contrast: #111118;
+  --ion-color-primary-contrast-rgb: 17, 17, 24;
+  --ion-color-primary-shade: #d1d94e;
+  --ion-color-primary-tint: #f0f86a;
+  --ion-color-warning: #ff9f43;
+  --ion-color-warning-rgb: 255, 159, 67;
+  --ion-color-warning-contrast: #111118;
+  --ion-color-warning-shade: #e08c3b;
+  --ion-color-warning-tint: #ffa956;
+  --ion-color-danger: #ff5c78;
+  --ion-color-danger-rgb: 255, 92, 120;
+  --ion-color-danger-contrast: #111118;
+  --ion-color-danger-shade: #e0516a;
+  --ion-color-danger-tint: #ff6c86;
+}
+:root, :root.ios, :root.md {
+  --ion-background-color: #0b0b12;
+  --ion-background-color-rgb: 11, 11, 18;
+  --ion-toolbar-background: #0b0b12;
+  --ion-tab-bar-background: #101019;
+  --ion-item-background: transparent;
+  --ion-card-background: rgba(255, 255, 255, 0.07);
+}
+
+/* Soft glow behind every page. */
+ion-content {
+  --background:
+    radial-gradient(90% 55% at 100% 0%, rgba(93, 76, 190, 0.35), transparent 70%),
+    radial-gradient(80% 50% at 0% 65%, rgba(46, 90, 160, 0.25), transparent 70%),
+    var(--ion-background-color);
+}
+ion-card {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 1.25rem;
+  box-shadow: none;
 }
 
 /* One column on phones, more as the screen gets wider. */

@@ -13,14 +13,19 @@ class WarningEngine(private var maxBpm: Int, private var margin: Int) {
     var state = WarningState.UNAVAILABLE
         private set
     private var alerted = WarningState.NORMAL
+    private var atMaximum = false // survives a stale reading, so a short dropout does not re-notify
 
     fun configure(maxBpm: Int, margin: Int) {
         this.maxBpm = maxBpm
         this.margin = margin
         alerted = WarningState.NORMAL
+        atMaximum = false
     }
 
-    /** Returns the level to notify about, or null when no new alert is due. */
+    /**
+     * Returns the level to notify about, or null when no new alert is due. The maximum alerts every time
+     * the rate climbs back to it; the early warning only again after falling below the hysteresis.
+     */
     fun update(bpm: Int): WarningState? {
         val warningBpm = maxBpm - margin
         state = when {
@@ -29,7 +34,9 @@ class WarningEngine(private var maxBpm: Int, private var margin: Int) {
             else -> WarningState.NORMAL
         }
         if (bpm < warningBpm - HYSTERESIS) alerted = WarningState.NORMAL
-        if (state <= alerted) return null
+        val reachedMaximum = state == WarningState.MAXIMUM && !atMaximum
+        atMaximum = state == WarningState.MAXIMUM
+        if (!reachedMaximum && state <= alerted) return null
         alerted = state
         return state
     }
@@ -43,5 +50,6 @@ class WarningEngine(private var maxBpm: Int, private var margin: Int) {
     fun reset() {
         unavailable()
         alerted = WarningState.NORMAL
+        atMaximum = false
     }
 }

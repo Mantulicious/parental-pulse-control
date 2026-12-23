@@ -232,6 +232,7 @@ class HeartRateService : Service(), HeartRateListener {
     private fun notifyWarning(level: WarningState, bpm: Int) {
         val title = if (level == WarningState.MAXIMUM) "Maximum heart rate reached" else "Heart rate warning"
         val text = "$bpm BPM" + if (demo) " (simulated)" else ""
+        notifications.cancel(ID_WARNING) // a fresh post pops up again instead of updating quietly
         notifications.notify(
             ID_WARNING,
             builder(CHANNEL_WARNING, title, text).setCategory(NotificationCompat.CATEGORY_ALARM).build(),

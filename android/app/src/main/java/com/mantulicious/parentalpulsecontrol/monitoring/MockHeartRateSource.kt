@@ -2,18 +2,18 @@ package com.mantulicious.parentalpulsecontrol.monitoring
 
 import android.os.Handler
 import android.os.Looper
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.roundToInt
 
-/** Demo readings: ramps 85..195 BPM and back at 3 BPM per second. */
+/** Demo readings: one rise and fall every 30 s, about 90 to 210 BPM, with a little beat-to-beat wobble. */
 class MockHeartRateSource(private val listener: HeartRateListener) : HeartRateSource {
     private val handler = Handler(Looper.getMainLooper())
-    private var bpm = 85
-    private var step = 3
+    private var second = 0
 
     private val tick = object : Runnable {
         override fun run() {
-            listener.onBpm(bpm)
-            if (bpm + step > 195 || bpm + step < 85) step = -step
-            bpm += step
+            listener.onBpm(reading(second++))
             handler.postDelayed(this, 1000)
         }
     }
@@ -24,4 +24,13 @@ class MockHeartRateSource(private val listener: HeartRateListener) : HeartRateSo
     }
 
     override fun stop() = handler.removeCallbacks(tick)
+
+    companion object {
+        private val WOBBLE = intArrayOf(0, 3, -2, 2, -3)
+
+        /** Starts at the bottom of the wave so monitoring does not open with an alarm. */
+        @JvmStatic
+        fun reading(second: Int): Int =
+            (150 - 60 * cos(2 * PI * (second % 30) / 30)).roundToInt() + WOBBLE[second % WOBBLE.size]
+    }
 }

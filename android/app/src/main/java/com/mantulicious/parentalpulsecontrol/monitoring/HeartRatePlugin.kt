@@ -24,13 +24,15 @@ import com.getcapacitor.annotation.PermissionCallback
 )
 class HeartRatePlugin : Plugin() {
     private var scanner: BleScanner? = null
+    private val forward: (String, JSObject) -> Unit = { event, data -> notifyListeners(event, data) }
 
     override fun load() {
-        HeartRateService.onEvent = { event, data -> notifyListeners(event, data) }
+        HeartRateService.onEvent = forward
     }
 
     override fun handleOnDestroy() {
-        HeartRateService.onEvent = null
+        // A replaced activity can be destroyed after the new one has loaded; leave the new one's listener alone.
+        if (HeartRateService.onEvent === forward) HeartRateService.onEvent = null
         scanner?.stop()
     }
 

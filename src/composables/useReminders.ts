@@ -5,7 +5,6 @@ import { MAX_TIMES, nextOccurrence, notificationId, reminderIdOf, type Reminder 
 
 const reminders = ref<Reminder[]>([])
 const error = ref('')
-const approximate = ref(false)
 const now = ref(new Date())
 let loading: Promise<void> | null = null
 
@@ -32,7 +31,6 @@ async function reconcile() {
   const stored = await loadReminders()
   const pending = await notifications.pendingIds()
   const exact = await notifications.exactAllowed().catch(() => true)
-  approximate.value = !exact
   // A fired one-time reminder is switched off; a late (still pending) one is left alone.
   const list = stored.map((r) =>
     r.enabled && !nextOccurrence(r) && !pending.some((id) => reminderIdOf(id) === r.id) ? { ...r, enabled: false } : r)
@@ -59,7 +57,6 @@ async function save(reminder: Reminder) {
     await notifications.cancelReminder(r.id)
     if (r.enabled) {
       await notifications.schedule(r, true)
-      approximate.value = !(await notifications.exactAllowed().catch(() => true))
     }
     await persist([...reminders.value.filter((x) => x.id !== r.id), r].sort((a, b) => a.times[0].localeCompare(b.times[0])))
     now.value = new Date()
@@ -78,6 +75,20 @@ async function remove(id: number) {
   } catch (e) {
     fail(e)
   }
+}
+
+async function needsAccess() {
+  try {
+    return !(await notifications.notificationsAllowed()) || !(await notifications.exactAllowed())
+  } catch {
+    return false // browser preview has no such permissions
+  }
+}
+
+async function allow() {
+  error.value = ''
+  await notifications.requestAccess().catch(fail)
+  await refresh()
 }
 
 const saveSerial = serial(save)
@@ -102,5 +113,5 @@ function init() {
 
 export function useReminders() {
   init()
-  return { reminders, next, error, approximate, save: saveSerial, remove: removeSerial }
+  return { reminders, next, error, needsAccess, allow, save: saveSerial, remove: removeSerial }
 }

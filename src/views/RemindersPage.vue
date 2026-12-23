@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {
-  IonButton, IonButtons, IonCard, IonCardContent, IonChip, IonContent, IonFab, IonFabButton, IonFooter, IonHeader, IonIcon, IonInput, IonItem,
-  IonLabel, IonModal, IonPage, IonSegment, IonSegmentButton, IonText, IonTitle, IonToggle, IonToolbar,
+  IonAlert, IonButton, IonButtons, IonCard, IonCardContent, IonChip, IonContent, IonFab, IonFabButton, IonFooter, IonHeader, IonIcon, IonInput, IonItem,
+  IonLabel, IonModal, IonPage, IonSegment, IonSegmentButton, IonText, IonTitle, IonToggle, IonToolbar, onIonViewDidEnter,
 } from '@ionic/vue'
 import { add, addCircleOutline, alarmOutline, close, closeCircle, trashOutline } from 'ionicons/icons'
 import { ref, watch } from 'vue'
@@ -9,7 +9,17 @@ import TimeField from '../components/TimeField.vue'
 import { useReminders } from '../composables/useReminders'
 import { format12, MAX_TIMES, type Reminder } from '../services/schedule'
 
-const { reminders, error, approximate, save, remove } = useReminders()
+const { reminders, error, needsAccess, allow, save, remove } = useReminders()
+
+// Asked once per app start.
+const asking = ref(false)
+let asked = false
+onIonViewDidEnter(async () => {
+  if (asked) return
+  asked = true
+  asking.value = await needsAccess()
+})
+const askButtons = [{ text: 'Not now', role: 'cancel' }, { text: 'Allow', handler: () => { allow() } }]
 const editing = ref<Reminder | null>(null)
 // A message about old input should not linger while the user corrects it.
 watch(editing, () => { error.value = '' }, { deep: true })
@@ -29,13 +39,8 @@ async function submit() {
 <template>
   <IonPage>
     <IonHeader><IonToolbar><IonTitle>Reminders</IonTitle></IonToolbar></IonHeader>
-    <IonContent color="light">
+    <IonContent>
       <div class="page">
-      <IonText v-if="approximate" color="warning">
-        <p class="ion-padding-horizontal">
-          Reminder timing may be approximate. Allow "Alarms &amp; reminders" for this app in Android settings.
-        </p>
-      </IonText>
       <IonText v-if="error && !editing" color="danger"><p class="ion-padding-horizontal">{{ error }}</p></IonText>
       <div v-if="!reminders.length" class="empty">
         <IonIcon :icon="alarmOutline" />
@@ -59,6 +64,11 @@ async function submit() {
         </IonItem>
         </IonCard>
       </div>
+      <IonAlert
+        :is-open="asking" header="Allow reminders"
+        message="To remind you on time, the app needs permission for notifications and for alarms and reminders."
+        :buttons="askButtons" @did-dismiss="asking = false"
+      />
       <IonFab slot="fixed" vertical="bottom" horizontal="end">
         <IonFabButton aria-label="Add reminder" @click="open()"><IonIcon :icon="add" /></IonFabButton>
       </IonFab>
@@ -72,13 +82,13 @@ async function submit() {
             </IonButtons>
           </IonToolbar>
           <IonToolbar v-if="editing">
-            <IonSegment v-model="editing.repeat" mode="ios">
+            <IonSegment v-model="editing.repeat" mode="ios" class="repeat">
               <IonSegmentButton value="daily"><IonLabel>Every day</IonLabel></IonSegmentButton>
               <IonSegmentButton value="once"><IonLabel>One day only</IonLabel></IonSegmentButton>
             </IonSegment>
           </IonToolbar>
         </IonHeader>
-        <IonContent v-if="editing" color="light">
+        <IonContent v-if="editing">
           <div class="form">
             <IonCard>
               <IonCardContent>
@@ -138,6 +148,9 @@ async function submit() {
 .empty ion-icon { font-size: 3.5rem; }
 .form { display: flex; flex-direction: column; gap: 1rem; padding: 1rem; }
 .form ion-card { margin: 0; }
-.time-row { display: flex; align-items: center; margin-top: 0.75rem; }
+.repeat { width: calc(100% - 2.5rem); margin: 0.25rem auto 0.75rem; }
+.repeat ion-segment-button { min-height: 3.5rem; font-size: 1rem; }
+.time-row { display: flex; align-items: flex-end; margin-top: 0.75rem; }
+.time-row > ion-button { margin: 0 0 0.625rem; --padding-start: 0.25rem; --padding-end: 0; }
 .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; padding: 0.25rem 1rem; }
 </style>
